@@ -289,7 +289,7 @@ $$(".aba").forEach((b) => b.addEventListener("click", () => abrirAba(b.dataset.a
 function abrirAba(id) {
   $$(".aba").forEach((x) => { x.classList.toggle("ativa", x.dataset.aba === id); x.setAttribute("aria-selected", x.dataset.aba === id); });
   $$(".aba-conteudo").forEach((m) => (m.hidden = m.id !== "aba-" + id));
-  $("#periodo").hidden = ["webhooks", "cadastros"].includes(id);
+  $("#periodo").hidden = ["webhooks", "cadastros", "mudancas"].includes(id);
   try { localStorage.setItem("baw_aba", id); } catch {}
 }
 
@@ -735,7 +735,7 @@ document.addEventListener("click", async (e) => {
 // ---------- carregar ----------
 function renderTudo(forcar) {
   montarPeriodos();
-  const partes = [() => typeof renderTrafego === "function" && renderTrafego(), renderPainel, renderLow, renderWebinario, renderPrincipal, renderUpsell, renderVendas, () => renderDisparos(forcar), renderFinanceiro, () => renderWebhooks(forcar), () => renderCadastros(forcar)];
+  const partes = [() => typeof renderTrafego === "function" && renderTrafego(), () => typeof renderMudancas === "function" && renderMudancas(), renderPainel, renderLow, renderWebinario, renderPrincipal, renderUpsell, renderVendas, () => renderDisparos(forcar), renderFinanceiro, () => renderWebhooks(forcar), () => renderCadastros(forcar)];
   for (const f of partes) { try { f(); } catch (err) { console.error(f.name, err); } }
 }
 async function carregar(forcar) {
@@ -743,10 +743,11 @@ async function carregar(forcar) {
   $("#recarregar").disabled = true;
   try {
     const opcional = (nome) => comToken(nome).catch((e) => { if (e.code === "28000") throw e; console.error(nome, e); return null; });
-    const [d, t, tr] = await Promise.all([comToken("dash_baw"), opcional("dash_baw_templates"), opcional("dash_baw_trafego")]);
+    const [d, t, tr, mu] = await Promise.all([comToken("dash_baw"), opcional("dash_baw_templates"), opcional("dash_baw_trafego"), opcional("dash_baw_mudancas")]);
     preparar(d);
     if (t) prepararTemplates(t);
     if (tr && typeof prepararTrafego === "function") prepararTrafego(tr);
+    if (typeof prepararMudancas === "function") prepararMudancas(mu);
     renderTudo(forcar === true);
     $("#atualizado").textContent = "Atualizado " + quando(new Date().toISOString()) + " · atualiza sozinho a cada 1 min";
   } catch (err) {

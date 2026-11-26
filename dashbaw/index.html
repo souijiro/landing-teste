@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/dash/dash.css?v=42">
-  <link rel="stylesheet" href="/dashbaw/baw.css?v=9">
+  <link rel="stylesheet" href="/dashbaw/baw.css?v=10">
 </head>
 <body>
 
@@ -47,6 +47,7 @@
         <button role="tab" class="aba ativa" data-aba="painel">Painel</button>
         <button role="tab" class="aba" data-aba="low">Low ticket</button>
         <button role="tab" class="aba" data-aba="trafego">Tráfego</button>
+        <button role="tab" class="aba" data-aba="mudancas">Log de mudanças</button>
         <button role="tab" class="aba" data-aba="webinario">Webinário</button>
         <button role="tab" class="aba" data-aba="principal">Brigadeiro de A a Z</button>
         <button role="tab" class="aba" data-aba="upsell">Upsell DAZ</button>
@@ -166,6 +167,16 @@
     </main>
 
     <!-- Webinário -->
+    <!-- Log de mudanças -->
+    <main class="aba-conteudo" id="aba-mudancas" hidden>
+      <section class="kpis kpis--baw" id="mud-kpis"></section>
+      <section class="cartao">
+        <div class="cartao__topo"><h2>Log de mudanças no tráfego</h2><span class="t-nota">tudo que foi mudado nas campanhas e se está dando resultado · não depende do período escolhido</span></div>
+        <div class="mud-lista" id="mud-lista"></div>
+        <p class="tabela-legenda"><span>CPA real = investimento ÷ vendas Hotmart do low ligadas ao anúncio. Criação e teste: mede o próprio alvo depois de criado (≤ R$ 12 campeão, ≤ R$ 15 positivo, ≤ R$ 20 neutro, acima ou sem venda após R$ 30 negativo). Corte, orçamento e ajuste: compara os 3 dias antes com até 7 dias depois (queda de 5%+ no CPA = positivo, alta de 5%+ = negativo). Lead = comprador do low que se inscreveu no webinário.</span></p>
+      </section>
+    </main>
+
     <main class="aba-conteudo" id="aba-webinario" hidden>
       <section class="kpis kpis--baw" id="web-kpis"></section>
       <section class="cartao">
@@ -325,7 +336,8 @@
       <a class="previa__link" id="tr-previa-gerenciador" target="_blank" rel="noopener">Abrir no Gerenciador de Anúncios ↗</a>
     </div>
   </div>
-  <script src="/dashbaw/app.js?v=15"></script>
+  <script src="/dashbaw/app.js?v=16"></script>
   <script src="/dashbaw/trafego.js?v=7"></script>
+  <script src="/dashbaw/mudancas.js?v=1"></script>
 </body>
 </html>

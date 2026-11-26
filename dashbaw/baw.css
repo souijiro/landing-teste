@@ -187,3 +187,28 @@
 .bolha.bolha--camp { background: #2a78d6; opacity: .85; }
 .bolha.bolha--camp.bolha--boa { background: #1baf7a; }
 .bolha.bolha--camp.bolha--ruim { background: #d13b3f; }
+/* aba Log de mudanças */
+.mud-lista { display: grid; gap: 12px; }
+.mud { border: 1px solid #e7e1d9; border-radius: 12px; padding: 12px 14px; background: #fff; }
+.mud__topo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.mud__data { font-size: .78rem; color: var(--texto-3); font-weight: 500; }
+.mud__titulo { font-size: .98rem; margin: 6px 0 4px; }
+.mud__txt { font-size: .82rem; color: var(--texto-2); margin: 2px 0; }
+.mud__motivo { font-style: italic; }
+.mud__alvo { font-size: .74rem; color: var(--texto-3); margin: 6px 0 8px; }
+.mud-tag { font-size: .7rem; font-weight: 600; padding: 2px 8px; border-radius: 6px; background: #f1ece6; color: #57534e; }
+.mud-tag--criacao, .mud-tag--teste { background: #e6f1fb; color: #0c447c; }
+.mud-tag--corte { background: #faece7; color: #712b13; }
+.mud-tag--orcamento, .mud-tag--ajuste { background: #eeedfe; color: #3c3489; }
+.mud-tag--usuaria { background: #fbeaf0; color: #72243e; }
+.mud-v { margin-left: auto; font-size: .74rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+.mud-v--bom { background: #e1f5ee; color: #085041; }
+.mud-v--ruim { background: #fcebeb; color: #791f1f; }
+.mud-v--neutro { background: #f1efe8; color: #444441; }
+.mud-v--esp { background: #faeeda; color: #633806; }
+.mud__comp { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+.mud-met { background: #faf8f5; border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 1px; font-size: .78rem; color: var(--texto-2); }
+.mud-met__rot { font-size: .7rem; text-transform: uppercase; letter-spacing: .03em; color: var(--texto-3); }
+.mud-met b { font-size: 1.15rem; color: var(--texto, #1c1917); }
+.mud-met i { font-style: normal; }
+.mud-met--ver p { margin: 2px 0 0; font-size: .82rem; color: var(--texto, #1c1917); }
