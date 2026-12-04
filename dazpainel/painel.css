@@ -74,6 +74,10 @@ a{color:inherit}
 .tabela tbody tr{cursor:pointer}
 .tabela tbody tr:hover{background:#faf5ea}
 .tabela td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tabela--leitura tbody tr{cursor:default}
+.tabela--leitura td{vertical-align:top}
+.tabela--leitura td.msg{white-space:pre-wrap;min-width:220px;max-width:380px;overflow-wrap:anywhere}
+.cont{color:var(--mut);font-weight:600}
 .nome{font-weight:700}
 .wa{display:inline-flex;align-items:center;gap:5px;color:#128c4a;font-weight:700;text-decoration:none;white-space:nowrap}
 .pill{display:inline-block;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:800;white-space:nowrap;color:#fff}

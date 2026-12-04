@@ -77,6 +77,7 @@ async function carregar() {
     L = d || [];
     $("#atualizado").textContent = "Atualizado " + quando(new Date().toISOString());
     render();
+    carregarAnalise();
   } catch (e) {
     if (e.code === "28000" || /token/i.test(e.message)) { apagarToken(); mostrarLogin(); }
     else $("#atualizado").textContent = "Erro ao carregar — " + e.message;
@@ -274,6 +275,49 @@ $("#csv").addEventListener("click", () => {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
   a.download = `diagnostico-delivery-${diaSP(new Date())}.csv`; a.click();
+});
+
+// ---------- análise do delivery (respostas do ManyChat) ----------
+// Gravadas pela edge function analise-delivery; leitura pela RPC dash_analise_delivery (mesmo token).
+let AN = [];
+async function carregarAnalise() {
+  try { AN = (await comToken("dash_analise_delivery")) || []; $("#an-vazio").textContent = "Nenhuma resposta ainda."; }
+  catch (e) { AN = []; $("#an-vazio").textContent = "Erro ao carregar as respostas — " + e.message; }
+  renderAnalise();
+}
+function analiseFiltradas() {
+  const b = $("#an-busca").value.trim().toLowerCase(), bd = b.replace(/\D/g, "");
+  if (!b) return AN;
+  return AN.filter((r) => [r.nome_loja, r.nome, r.email, r.mensagem].some((v) => (v || "").toLowerCase().includes(b))
+    || (bd && String(r.telefone || "").replace(/\D/g, "").includes(bd)));
+}
+function renderAnalise() {
+  const lista = analiseFiltradas();
+  $("#an-cont").textContent = AN.length ? `(${AN.length})` : "";
+  $("#an-vazio").hidden = lista.length > 0;
+  if (!lista.length && AN.length) $("#an-vazio").textContent = "Nenhuma resposta nesta busca.";
+  $("#an-linhas").innerHTML = lista.map((r) => {
+    const tel = String(r.telefone || "").replace(/\D/g, "");
+    const wa = tel ? `https://wa.me/${tel.length <= 11 ? "55" + tel : tel}` : "";
+    return `<tr>
+      <td class="num">${quando(r.criado_em)}</td>
+      <td class="nome">${esc(r.nome_loja || "—")}</td>
+      <td>${esc(r.nome || "—")}</td>
+      <td>${esc(r.email || "—")}</td>
+      <td class="num">${wa ? `<a class="wa" href="${wa}" target="_blank" rel="noopener">${esc(telFmt(r.telefone))}</a>` : "—"}</td>
+      <td class="msg">${esc(r.mensagem || "—")}</td>
+      <td><span class="pill${r.aceita_marketing ? "" : " pill--claro"}"${r.aceita_marketing ? ' style="background:#1f9d55"' : ""}>${r.aceita_marketing ? "Sim" : "Não"}</span></td></tr>`;
+  }).join("");
+}
+$("#an-busca").addEventListener("input", renderAnalise);
+$("#an-csv").addEventListener("click", () => {
+  const cols = [["criado_em", "Recebido"], ["nome_loja", "Loja"], ["nome", "Nome"], ["email", "E-mail"], ["telefone", "Telefone"], ["mensagem", "O que gostaria de melhorar"], ["aceita_marketing", "Aceita marketing"]];
+  const val = (r, k) => (k === "criado_em" ? quando(r[k]) : k === "aceita_marketing" ? (r[k] ? "true" : "false") : r[k] ?? "");
+  const linhas = [cols.map((c) => c[1])].concat(analiseFiltradas().map((r) => cols.map(([k]) => val(r, k))));
+  const csv = "\ufeff" + linhas.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  a.download = `analise-delivery-respostas-${diaSP(new Date())}.csv`; a.click();
 });
 
 // ---------- início ----------
