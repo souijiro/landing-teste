@@ -8,6 +8,7 @@ create table if not exists public.analise_delivery_cadastros (
   nome text,
   email text,
   telefone text,
+  instagram text, -- perfil sem @ (PERFIL_INSTAGRAM do ManyChat)
   mensagem text,
   aceita_marketing boolean not null default false,
   payload jsonb
@@ -35,7 +36,7 @@ begin
   return coalesce((
     select jsonb_agg(jsonb_build_object(
       'id', c.id, 'criado_em', c.criado_em, 'nome_loja', c.nome_loja, 'nome', c.nome,
-      'email', c.email, 'telefone', c.telefone, 'mensagem', c.mensagem,
+      'email', c.email, 'telefone', c.telefone, 'instagram', c.instagram, 'mensagem', c.mensagem,
       'aceita_marketing', c.aceita_marketing) order by c.criado_em desc)
     from analise_delivery_cadastros c), '[]'::jsonb);
 end;

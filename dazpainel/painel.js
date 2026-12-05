@@ -288,7 +288,7 @@ async function carregarAnalise() {
 function analiseFiltradas() {
   const b = $("#an-busca").value.trim().toLowerCase(), bd = b.replace(/\D/g, "");
   if (!b) return AN;
-  return AN.filter((r) => [r.nome_loja, r.nome, r.email, r.mensagem].some((v) => (v || "").toLowerCase().includes(b))
+  return AN.filter((r) => [r.nome_loja, r.nome, r.email, r.instagram, r.mensagem].some((v) => (v || "").toLowerCase().includes(b))
     || (bd && String(r.telefone || "").replace(/\D/g, "").includes(bd)));
 }
 function renderAnalise() {
@@ -305,13 +305,14 @@ function renderAnalise() {
       <td>${esc(r.nome || "—")}</td>
       <td>${esc(r.email || "—")}</td>
       <td class="num">${wa ? `<a class="wa" href="${wa}" target="_blank" rel="noopener">${esc(telFmt(r.telefone))}</a>` : "—"}</td>
+      <td>${r.instagram ? `<a class="wa" href="https://instagram.com/${encodeURIComponent(r.instagram)}" target="_blank" rel="noopener">@${esc(r.instagram)}</a>` : "—"}</td>
       <td class="msg">${esc(r.mensagem || "—")}</td>
       <td><span class="pill${r.aceita_marketing ? "" : " pill--claro"}"${r.aceita_marketing ? ' style="background:#1f9d55"' : ""}>${r.aceita_marketing ? "Sim" : "Não"}</span></td></tr>`;
   }).join("");
 }
 $("#an-busca").addEventListener("input", renderAnalise);
 $("#an-csv").addEventListener("click", () => {
-  const cols = [["criado_em", "Recebido"], ["nome_loja", "Loja"], ["nome", "Nome"], ["email", "E-mail"], ["telefone", "Telefone"], ["mensagem", "O que gostaria de melhorar"], ["aceita_marketing", "Aceita marketing"]];
+  const cols = [["criado_em", "Recebido"], ["nome_loja", "Loja"], ["nome", "Nome"], ["email", "E-mail"], ["telefone", "Telefone"], ["instagram", "Instagram"], ["mensagem", "O que gostaria de melhorar"], ["aceita_marketing", "Aceita marketing"]];
   const val = (r, k) => (k === "criado_em" ? quando(r[k]) : k === "aceita_marketing" ? (r[k] ? "true" : "false") : r[k] ?? "");
   const linhas = [cols.map((c) => c[1])].concat(analiseFiltradas().map((r) => cols.map(([k]) => val(r, k))));
   const csv = "\ufeff" + linhas.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\r\n");
