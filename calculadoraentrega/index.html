@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calculadora de entrega no iFood | Delivery de A a Z</title>
+<meta name="description" content="Coloque os números da sua operação e descubra se compensa mais usar entrega própria ou a entrega do iFood. Gratuita por tempo limitado.">
+<meta name="theme-color" content="#f7f1e6">
+<link rel="canonical" href="https://c.docis.com.br/calculadora-entrega">
+<link rel="icon" href="/daz/img/logo.webp">
+<meta property="og:title" content="Entrega própria ou entrega do iFood? Faça a conta">
+<meta property="og:description" content="Calculadora gratuita feita por Diogo, da Docis. Coloque seus números e veja qual modelo deixa mais dinheiro na sua loja.">
+<meta property="og:site_name" content="Docis">
+<meta property="og:url" content="https://c.docis.com.br/calculadora-entrega">
+<meta property="og:image" content="https://c.docis.com.br/daz/img/logo.webp">
+
+<!-- Google Tag Manager (GTM-55ZVC8K) — só no domínio da Docis, como nas outras páginas -->
+<script>
+  if (location.hostname === "c.docis.com.br") {
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-55ZVC8K');
+  }
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+/* Visual do Delivery de A a Z: papel creme, contorno preto, amarelo + vermelho tomate, Anton + Poppins.
+   Layout: uma coluna estreita (celular primeiro) — números em cima, resultado logo abaixo, autor no rodapé. */
+:root{
+  --cream:#f7f1e6; --paper:#fffaf0; --ink:#17130e; --y:#ffc928; --r:#ef3b24; --mut:#6f6556; --line:#e4d9c5;
+  --display:"Anton","Impact","Arial Narrow",sans-serif; --body:"Poppins",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--cream);color:var(--ink);font:500 16px/1.5 var(--body);-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(rgba(23,19,14,.09) 1.4px,transparent 1.5px);background-size:28px 28px}
+button,input{font:inherit;color:inherit}
+h1,h2{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.005em;margin:0;text-wrap:balance}
+.app{max-width:560px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  display:flex;flex-direction:column;gap:22px}
+
+/* topo */
+.topo{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding-top:6px}
+.selo{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:var(--y);font:800 12px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;padding:8px 14px;border-radius:99px}
+.selo i{width:8px;height:8px;border-radius:50%;background:var(--r);box-shadow:0 0 0 4px rgba(239,59,36,.28)}
+.eyebrow{margin:6px 0 0;font:800 12px/1.2 var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--r)}
+h1{font-size:clamp(32px,9vw,46px);line-height:1.12}
+.mk{background:var(--y);padding:0 .12em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.sub{margin:0;color:#3b342a;font-size:15.5px;max-width:34em}
+
+/* cartões */
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:18px;padding:18px 16px;box-shadow:6px 6px 0 var(--ink);display:flex;flex-direction:column;gap:16px}
+.card h2{font-size:24px;line-height:1.1}
+
+/* alternador */
+.modo{display:grid;grid-template-columns:1fr 1fr;border:3px solid var(--ink);border-radius:14px;overflow:hidden;background:#fff}
+.modo button{border:0;background:none;padding:11px 8px;font:800 13.5px/1.25 var(--body);cursor:pointer;color:var(--mut);min-height:52px}
+.modo button + button{border-left:3px solid var(--ink)}
+.modo button[aria-pressed="true"]{background:var(--y);color:var(--ink)}
+.modo button small{display:block;font:600 11.5px/1.2 var(--body);opacity:.85}
+button:focus-visible,input:focus-visible{outline:4px solid var(--r);outline-offset:2px}
+
+/* campos */
+.campos{display:grid;gap:14px}
+.campo label{display:block;font:700 14px/1.3 var(--body);margin-bottom:6px}
+.campo .dica{display:block;font:500 12.5px/1.35 var(--body);color:var(--mut);margin-top:5px}
+.entrada{display:flex;align-items:center;background:#fff;border:2.5px solid var(--ink);border-radius:12px;overflow:hidden}
+.entrada span{flex:none;padding:0 4px 0 12px;font:700 15px var(--body);color:var(--mut)}
+.entrada span.depois{padding:0 12px 0 4px}
+.entrada input{flex:1;min-width:0;width:100%;border:0;background:none;padding:13px 12px 13px 6px;font:700 18px/1.2 var(--body);font-variant-numeric:tabular-nums;outline:none}
+.entrada:focus-within{box-shadow:0 0 0 4px var(--y)}
+.dupla{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dupla .campo label{min-height:2.6em;display:flex;align-items:flex-end}
+.sep{border:0;border-top:2px dashed var(--line);margin:2px 0}
+
+/* veredito */
+.veredito{background:var(--ink);color:var(--cream);border-radius:18px;padding:20px 18px;border:3px solid var(--ink);box-shadow:6px 6px 0 var(--r);display:flex;flex-direction:column;gap:8px}
+.veredito .rot{font:800 12px/1.2 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--y)}
+.veredito h2{font-size:clamp(30px,8.4vw,42px);line-height:1.12;color:#fff}
+.veredito h2 b{font-weight:400;color:var(--y)}
+.veredito p{margin:0;font-size:15.5px;color:#eadfca}
+.veredito p strong{color:#fff;font-weight:800;font-variant-numeric:tabular-nums}
+
+/* comparação */
+.comp{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.comp th,.comp td{padding:9px 6px;text-align:right;font-size:14px;border-bottom:1.5px solid var(--line);vertical-align:bottom}
+.comp th:first-child,.comp td:first-child{text-align:left;font-weight:600;color:#3b342a;padding-left:0;width:38%}
+.comp thead th{font:800 12px/1.25 var(--body);text-transform:uppercase;letter-spacing:.04em;border-bottom:3px solid var(--ink)}
+.comp thead th span{display:block}
+.comp tfoot td{font:800 16px/1.2 var(--body);border-bottom:0;padding-top:12px}
+.comp .neg{color:#b3260f}
+.comp .ganha{background:#fff1bf}
+.comp thead .ganha{background:var(--y)}
+.tag{display:inline-block;background:var(--ink);color:var(--y);font:800 10px/1 var(--body);letter-spacing:.08em;padding:4px 7px;border-radius:99px;margin-bottom:5px}
+.unid{margin:-8px 0 0;font-size:12.5px;color:var(--mut)}
+
+/* custo por entrega */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:#fff;border:2.5px solid var(--ink);border-radius:14px;padding:12px}
+.tile b{display:block;font:400 26px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.tile span{display:block;margin-top:4px;font:600 12.5px/1.3 var(--body);color:var(--mut)}
+.limite{margin:0;padding:14px 16px;border-radius:14px;background:var(--y);border:3px solid var(--ink);font-weight:600;font-size:15px}
+.limite strong{font-weight:800;white-space:nowrap}
+.vazio{margin:0;padding:16px;border:2.5px dashed var(--ink);border-radius:14px;text-align:center;font-weight:600;color:#3b342a}
+.obs{margin:0;font-size:12.5px;line-height:1.5;color:var(--mut)}
+
+/* autor */
+.autor{display:flex;align-items:center;gap:14px;padding-top:6px}
+.autor img{flex:none;width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--y);background:var(--line)}
+.autor p{margin:0;font-size:14px;line-height:1.4;color:#3b342a}
+.autor p b{display:block;font:800 16px/1.25 var(--body);color:var(--ink)}
+.rodape{margin:0;padding-top:14px;border-top:2px solid var(--line);font-size:12.5px;color:var(--mut)}
+</style>
+</head>
+<body>
+<main class="app">
+
+  <header class="topo">
+    <span class="selo"><i></i>Gratuita por tempo limitado</span>
+    <p class="eyebrow">Delivery de A a Z · Calculadora</p>
+    <h1>Entrega própria ou <span class="mk">entrega do iFood?</span></h1>
+    <p class="sub">Coloque os números da sua loja e veja qual dos dois modelos deixa mais dinheiro com você no fim do mês.</p>
+  </header>
+
+  <section class="card" aria-labelledby="t-numeros">
+    <h2 id="t-numeros">Seus números</h2>
+
+    <div class="modo" role="group" aria-label="Como você quer informar os números">
+      <button type="button" id="modo-pedido" aria-pressed="true">Médias por pedido<small>ticket médio, taxa por entrega</small></button>
+      <button type="button" id="modo-mes" aria-pressed="false">Totais do mês<small>faturamento, total de taxas</small></button>
+    </div>
+
+    <div class="campos">
+      <div class="campo">
+        <label for="pedidos">Pedidos por mês no iFood</label>
+        <div class="entrada"><input id="pedidos" type="text" inputmode="numeric" autocomplete="off" value="1.000"></div>
+      </div>
+      <div class="campo">
+        <label for="vendas" id="l-vendas">Ticket médio (só os produtos)</label>
+        <div class="entrada"><span>R$</span><input id="vendas" type="text" inputmode="decimal" autocomplete="off" value="60,00"></div>
+      </div>
+      <div class="campo">
+        <label for="taxa" id="l-taxa">Taxa de entrega que o cliente paga, por pedido</label>
+        <div class="entrada"><span>R$</span><input id="taxa" type="text" inputmode="decimal" autocomplete="off" value="8,00"></div>
+        <span class="dica" id="d-taxa">A média do que você cobra de frete hoje, com entrega própria.</span>
+      </div>
+      <div class="campo">
+        <label for="custo" id="l-custo">Quanto você paga por entrega</label>
+        <div class="entrada"><span>R$</span><input id="custo" type="text" inputmode="decimal" autocomplete="off" value="12,00"></div>
+        <span class="dica" id="d-custo">Motoboy, app de entregas ou o custo do seu entregador fixo dividido pelas entregas.</span>
+      </div>
+
+      <hr class="sep">
+
+      <div class="dupla">
+        <div class="campo">
+          <label for="com-propria">Comissão do iFood com entrega própria</label>
+          <div class="entrada"><input id="com-propria" type="text" inputmode="decimal" autocomplete="off" value="12"><span class="depois">%</span></div>
+        </div>
+        <div class="campo">
+          <label for="com-ifood">Comissão do iFood com entrega do iFood</label>
+          <div class="entrada"><input id="com-ifood" type="text" inputmode="decimal" autocomplete="off" value="23"><span class="depois">%</span></div>
+        </div>
+      </div>
+      <span class="dica" style="margin-top:-6px">Os números já preenchidos são um exemplo. Troque pelos seus e confira as comissões do seu contrato no Portal do Parceiro.</span>
+    </div>
+  </section>
+
+  <p class="vazio" id="vazio" hidden>Preencha os pedidos e as vendas para ver o resultado.</p>
+
+  <div id="resultado" style="display:contents">
+    <section class="veredito" aria-live="polite">
+      <span class="rot">Na sua operação compensa mais</span>
+      <h2 id="v-titulo"></h2>
+      <p id="v-texto"></p>
+    </section>
+
+    <section class="card" aria-labelledby="t-conta">
+      <h2 id="t-conta">A conta do mês</h2>
+      <p class="unid">Valores em reais, arredondados.</p>
+      <table class="comp">
+        <thead>
+          <tr>
+            <th scope="col"><span class="sr"></span></th>
+            <th scope="col" id="h-propria"><span class="tag" id="tag-propria" hidden>MELHOR</span><span>Entrega própria</span></th>
+            <th scope="col" id="h-ifood"><span class="tag" id="tag-ifood" hidden>MELHOR</span><span>Entrega iFood</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Vendas em produtos</td><td id="p-vendas"></td><td id="i-vendas"></td></tr>
+          <tr><td>Taxa de entrega recebida</td><td id="p-taxa"></td><td id="i-taxa">0</td></tr>
+          <tr><td id="l-com">Comissão do iFood</td><td class="neg" id="p-com"></td><td class="neg" id="i-com"></td></tr>
+          <tr><td>Pagamento dos entregadores</td><td class="neg" id="p-custo"></td><td id="i-custo">0</td></tr>
+        </tbody>
+        <tfoot>
+          <tr><td>Sobra no mês</td><td id="p-sobra"></td><td id="i-sobra"></td></tr>
+        </tfoot>
+      </table>
+    </section>
+
+    <section class="card" aria-labelledby="t-custo">
+      <h2 id="t-custo">Seu custo por entrega</h2>
+      <div class="tiles">
+        <div class="tile"><b id="c-custo"></b><span>você paga por entrega</span></div>
+        <div class="tile"><b id="c-taxa"></b><span>o cliente paga de taxa, em média</span></div>
+        <div class="tile"><b id="c-ticket"></b><span>ticket médio</span></div>
+        <div class="tile"><b id="c-dif"></b><span id="c-dif-l">de diferença por pedido</span></div>
+      </div>
+      <p class="limite" id="limite"></p>
+      <p class="obs">Simulação simplificada: considera a comissão do iFood e o custo da entrega. Não entram taxa de pagamento online, mensalidade, cupons, promoções nem o tempo de gerenciar entregadores. Na entrega própria, a comissão é calculada sobre os produtos mais a taxa de entrega.</p>
+    </section>
+  </div>
+
+  <footer>
+    <div class="autor">
+      <img src="/calculadoraentrega/img/diogo.jpg" alt="Diogo, da Docis" width="72" height="72">
+      <p><b>Calculadora feita por Diogo, da Docis</b>A Docis vende mais de 6 mil pedidos por mês no delivery. Esta é a conta que a gente faz aqui dentro.</p>
+    </div>
+    <p class="rodape">© <span id="ano">2026</span> Docis · Delivery de A a Z. Todos os direitos reservados. Calculadora gratuita por tempo limitado.</p>
+  </footer>
+</main>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var modo = "pedido";
+
+  // "1.234,56" → 1234.56 ; "57.68" → 57.68 ; "2.597" → 2597
+  function num(v){
+    v = String(v || "").replace(/[^\d.,-]/g, "");
+    if (v.indexOf(",") >= 0) v = v.replace(/\./g, "").replace(",", ".");
+    else if (/^\d{1,3}(\.\d{3})+$/.test(v)) v = v.replace(/\./g, "");
+    var n = parseFloat(v);
+    return isFinite(n) && n > 0 ? n : 0;
+  }
+  function brl(n){ return n.toLocaleString("pt-BR", { style:"currency", currency:"BRL" }); }
+  function int(n){ return Math.round(n).toLocaleString("pt-BR"); }
+  function dec(n){ return n.toLocaleString("pt-BR", { minimumFractionDigits:2, maximumFractionDigits:2 }); }
+  function pct(n){ return n.toLocaleString("pt-BR", { maximumFractionDigits:2 }) + "%"; }
+
+  function conta(e){
+    var N = e.pedidos, p = e.comPropria / 100, q = e.comIfood / 100;
+    var V = e.modo === "pedido" ? e.vendas * N : e.vendas;
+    var R = e.modo === "pedido" ? e.taxa * N : e.taxa;
+    var C = e.modo === "pedido" ? e.custo * N : e.custo;
+    var base = V + R, comP = base * p, sobraP = base - comP - C;
+    var comI = V * q, sobraI = V - comI;
+    var ticket = N ? V / N : 0, taxa = N ? R / N : 0;
+    return { N:N, V:V, R:R, C:C, comP:comP, sobraP:sobraP, comI:comI, sobraI:sobraI, dif:sobraP - sobraI,
+      ticket:ticket, taxa:taxa, custo:N ? C / N : 0, limite: taxa * (1 - p) + ticket * (q - p) };
+  }
+  window.__conta = conta;
+
+  function ler(){
+    return { modo:modo, pedidos:Math.round(num($("pedidos").value)), vendas:num($("vendas").value), taxa:num($("taxa").value),
+      custo:num($("custo").value), comPropria:num($("com-propria").value), comIfood:num($("com-ifood").value) };
+  }
+
+  function render(){
+    var e = ler(), r = conta(e), ok = r.N > 0 && r.V > 0;
+    $("vazio").hidden = ok;
+    $("resultado").style.display = ok ? "contents" : "none";
+    if (!ok) return;
+
+    var propria = r.dif > 0.005, ifood = r.dif < -0.005, abs = Math.abs(r.dif);
+    if (propria || ifood) {
+      $("v-titulo").innerHTML = propria ? "A <b>entrega própria</b>" : "A <b>entrega do iFood</b>";
+      $("v-texto").innerHTML = "Sobram <strong>" + brl(abs) + " a mais por mês</strong> (" + brl(abs / r.N) + " por pedido) do que " +
+        (propria ? "usando a entrega do iFood." : "com a entrega própria.");
+    } else {
+      $("v-titulo").innerHTML = "<b>Tanto faz</b>";
+      $("v-texto").textContent = "Com esses números, os dois modelos deixam o mesmo valor na sua loja.";
+    }
+
+    $("p-vendas").textContent = $("i-vendas").textContent = int(r.V);
+    $("p-taxa").textContent = "+ " + int(r.R);
+    $("l-com").textContent = "Comissão do iFood (" + pct(e.comPropria) + " e " + pct(e.comIfood) + ")";
+    $("p-com").textContent = "− " + int(r.comP);
+    $("i-com").textContent = "− " + int(r.comI);
+    $("p-custo").textContent = "− " + int(r.C);
+    $("p-sobra").textContent = int(r.sobraP);
+    $("i-sobra").textContent = int(r.sobraI);
+    [["propria", propria], ["ifood", ifood]].forEach(function(x){
+      $("tag-" + x[0]).hidden = !x[1];
+      $("h-" + x[0]).classList.toggle("ganha", x[1]);
+      $((x[0] === "propria" ? "p" : "i") + "-sobra").classList.toggle("ganha", x[1]);
+    });
+
+    $("c-custo").textContent = brl(r.custo);
+    $("c-taxa").textContent = brl(r.taxa);
+    $("c-ticket").textContent = brl(r.ticket);
+    $("c-dif").textContent = brl(abs / r.N);
+    $("c-dif-l").textContent = propria ? "a mais por pedido com entrega própria" : ifood ? "a mais por pedido com entrega do iFood" : "de diferença por pedido";
+    $("limite").innerHTML = r.limite > 0
+      ? "A entrega própria vale a pena enquanto cada entrega custar até <strong>" + brl(r.limite) + "</strong>. Hoje você paga <strong>" + brl(r.custo) + "</strong>."
+      : "Com essas comissões, a entrega do iFood compensa mais com qualquer custo de entrega.";
+  }
+
+  var rotulos = {
+    pedido: { vendas:"Ticket médio (só os produtos)", taxa:"Taxa de entrega que o cliente paga, por pedido", custo:"Quanto você paga por entrega",
+      dTaxa:"A média do que você cobra de frete hoje, com entrega própria.", dCusto:"Motoboy, app de entregas ou o custo do seu entregador fixo dividido pelas entregas." },
+    mes: { vendas:"Vendas do mês no iFood (só os produtos)", taxa:"Total de taxa de entrega recebido no mês", custo:"Total pago em entregas no mês",
+      dTaxa:"A soma de tudo que os clientes pagaram de frete no mês.", dCusto:"Tudo que saiu para motoboys, apps de entrega e entregadores fixos no mês." }
+  };
+
+  function trocar(novo){
+    if (novo === modo) return;
+    var N = Math.round(num($("pedidos").value));
+    ["vendas", "taxa", "custo"].forEach(function(id){
+      var v = num($(id).value);
+      if (!v || !N) return;
+      $(id).value = dec(novo === "mes" ? v * N : v / N);
+    });
+    modo = novo;
+    var t = rotulos[modo];
+    $("l-vendas").textContent = t.vendas; $("l-taxa").textContent = t.taxa; $("l-custo").textContent = t.custo;
+    $("d-taxa").textContent = t.dTaxa; $("d-custo").textContent = t.dCusto;
+    $("modo-pedido").setAttribute("aria-pressed", modo === "pedido");
+    $("modo-mes").setAttribute("aria-pressed", modo === "mes");
+    render();
+  }
+
+  $("modo-pedido").addEventListener("click", function(){ trocar("pedido"); });
+  $("modo-mes").addEventListener("click", function(){ trocar("mes"); });
+  ["pedidos", "vendas", "taxa", "custo", "com-propria", "com-ifood"].forEach(function(id){
+    $(id).addEventListener("input", render);
+    $(id).addEventListener("focus", function(){ this.select(); });
+  });
+  $("ano").textContent = new Date().getFullYear();
+  render();
+})();
+</script>
+</body>
+</html>
