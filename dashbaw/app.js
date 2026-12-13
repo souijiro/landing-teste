@@ -131,10 +131,11 @@ function preparar(d) {
       const lim = new Date(v.em).getTime() + 30 * 86400e3;
       o.caixa30 = (COBR[v.t] || []).filter((c) => grupoStatus(c.st) === "aprovada" && new Date(c.em).getTime() <= lim).reduce((s, c) => s + (+c.valor || 0), 0);
     } else o.caixa30 = o.grupo === "aprovada" ? o.fat : 0;
-    o.comissao = (v.com || []).filter((c) => /CO_?PRODUCER|AFFILIATE/i.test(c.source || "")).reduce((s, c) => s + (+c.value || 0), 0);
+    // comissões já vêm somadas do banco (cms = coprodução/afiliado, thm = taxa Hotmart MARKETPLACE); "com" é o formato antigo
+    o.comissao = v.cms != null ? +v.cms : (v.com || []).filter((c) => /CO_?PRODUCER|AFFILIATE/i.test(c.source || "")).reduce((s, c) => s + (+c.value || 0), 0);
     // taxa da Hotmart: a comissão MARKETPLACE que vem no webhook; sem ela, a % do cadastro
-    const mk = (v.com || []).filter((c) => /MARKETPLACE/i.test(c.source || ""));
-    o.taxaHm = mk.length ? mk.reduce((s, c) => s + (+c.value || 0), 0) : null;
+    if ("thm" in v) o.taxaHm = v.thm != null ? +v.thm : null;
+    else { const mk = (v.com || []).filter((c) => /MARKETPLACE/i.test(c.source || "")); o.taxaHm = mk.length ? mk.reduce((s, c) => s + (+c.value || 0), 0) : null; }
     o.pessoa = pessoa(v);
     if (["principal", "ob_principal", "upsell", "ob_upsell"].includes(v.tipo) && v.sem) o.sem = somaDias(v.sem, -7);
     return o;
