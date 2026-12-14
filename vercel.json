@@ -22,6 +22,8 @@
     { "src": "/tvs/?", "dest": "/tvs/index.html", "headers": { "X-Robots-Tag": "noindex, nofollow", "Cache-Control": "no-store" } },
     { "src": "/tvs/player.js", "dest": "/tvs/player.js", "headers": { "Cache-Control": "no-cache", "Access-Control-Allow-Origin": "*" } },
     { "src": "/tv/?", "dest": "/tv/index.html", "headers": { "X-Robots-Tag": "noindex, nofollow", "Cache-Control": "no-store" } },
+    { "src": "/blackdecember/?", "dest": "/blackdecember/index.html", "headers": { "Cache-Control": "no-cache" } },
+    { "src": "/blackdecemberupsell/?", "dest": "/blackdecember/upsell.html", "headers": { "X-Robots-Tag": "noindex, nofollow", "Cache-Control": "no-cache" } },
     { "src": "/black2026/?", "dest": "/black2026/index.html" },
     { "src": "/liveblack/?", "dest": "/liveblack/index.html", "headers": { "X-Robots-Tag": "noindex, nofollow", "Cache-Control": "no-cache" } },
     { "src": "/sejavitalicio/?", "dest": "/sejavitalicio/index.html" },
