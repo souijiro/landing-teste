@@ -279,41 +279,62 @@ $("#csv").addEventListener("click", () => {
 
 // ---------- análise do delivery (respostas do ManyChat) ----------
 // Gravadas pela edge function analise-delivery; leitura pela RPC dash_analise_delivery (mesmo token).
-let AN = [];
+let AN = [], AN_FILTRO = ""; // "" = todas | "feita" | "falta"
+const _data = new Intl.DateTimeFormat("pt-BR", { timeZone: TZ, day: "2-digit", month: "2-digit", year: "numeric" });
 async function carregarAnalise() {
   try { AN = (await comToken("dash_analise_delivery")) || []; $("#an-vazio").textContent = "Nenhuma resposta ainda."; }
   catch (e) { AN = []; $("#an-vazio").textContent = "Erro ao carregar as respostas — " + e.message; }
   renderAnalise();
 }
-function analiseFiltradas() {
+function analiseBuscadas() {
   const b = $("#an-busca").value.trim().toLowerCase(), bd = b.replace(/\D/g, "");
   if (!b) return AN;
   return AN.filter((r) => [r.nome_loja, r.nome, r.email, r.instagram, r.mensagem].some((v) => (v || "").toLowerCase().includes(b))
     || (bd && String(r.telefone || "").replace(/\D/g, "").includes(bd)));
 }
+function analiseFiltradas() {
+  const l = analiseBuscadas();
+  return AN_FILTRO === "feita" ? l.filter((r) => r.analise_feita_em) : AN_FILTRO === "falta" ? l.filter((r) => !r.analise_feita_em) : l;
+}
 function renderAnalise() {
+  const buscadas = analiseBuscadas(), feitas = buscadas.filter((r) => r.analise_feita_em).length;
   const lista = analiseFiltradas();
   $("#an-cont").textContent = AN.length ? `(${AN.length})` : "";
+  $("#an-filtro").innerHTML = [["", "Todas", buscadas.length], ["feita", "Análise feita", feitas], ["falta", "Falta analisar", buscadas.length - feitas]]
+    .map(([k, t, n]) => `<button type="button" data-k="${k}" class="${AN_FILTRO === k ? "on" : ""}" aria-pressed="${AN_FILTRO === k}">${t} <b>${n}</b></button>`).join("");
   $("#an-vazio").hidden = lista.length > 0;
-  if (!lista.length && AN.length) $("#an-vazio").textContent = "Nenhuma resposta nesta busca.";
+  if (!lista.length && AN.length) $("#an-vazio").textContent = AN_FILTRO === "feita" ? "Nenhuma análise marcada como feita." : AN_FILTRO === "falta" ? "Nenhuma loja faltando analisar." : "Nenhuma resposta nesta busca.";
   $("#an-linhas").innerHTML = lista.map((r) => {
     const tel = String(r.telefone || "").replace(/\D/g, "");
     const wa = tel ? `https://wa.me/${tel.length <= 11 ? "55" + tel : tel}` : "";
-    return `<tr>
+    const feita = r.analise_feita_em;
+    return `<tr class="${feita ? "an-feita" : ""}">
       <td class="num">${quando(r.criado_em)}</td>
-      <td class="nome">${esc(r.nome_loja || "—")}</td>
+      <td class="nome">${esc(r.nome_loja || "—")}${feita ? ` <span class="feita-em" title="Análise feita em ${_data.format(new Date(feita))}">✓ ${_data.format(new Date(feita))}</span>` : ""}</td>
       <td>${esc(r.nome || "—")}</td>
       <td>${esc(r.email || "—")}</td>
       <td class="num">${wa ? `<a class="wa" href="${wa}" target="_blank" rel="noopener">${esc(telFmt(r.telefone))}</a>` : "—"}</td>
       <td>${r.instagram ? `<a class="wa" href="https://instagram.com/${encodeURIComponent(r.instagram)}" target="_blank" rel="noopener">@${esc(r.instagram)}</a>` : "—"}</td>
       <td class="msg">${esc(r.mensagem || "—")}</td>
-      <td><span class="pill${r.aceita_marketing ? "" : " pill--claro"}"${r.aceita_marketing ? ' style="background:#1f9d55"' : ""}>${r.aceita_marketing ? "Sim" : "Não"}</span></td></tr>`;
+      <td><span class="pill${r.aceita_marketing ? "" : " pill--claro"}"${r.aceita_marketing ? ' style="background:#1f9d55"' : ""}>${r.aceita_marketing ? "Sim" : "Não"}</span></td>
+      <td><button type="button" class="bt-marcar${feita ? " on" : ""}" data-id="${r.id}" aria-pressed="${feita ? "true" : "false"}" title="${feita ? "Desmarcar análise feita" : "Marcar análise como feita"}">${feita ? "✓ Análise feita" : "Marcar análise feita"}</button></td></tr>`;
   }).join("");
 }
 $("#an-busca").addEventListener("input", renderAnalise);
+$("#an-filtro").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; AN_FILTRO = b.dataset.k; renderAnalise(); });
+$("#an-linhas").addEventListener("click", async (e) => {
+  const b = e.target.closest(".bt-marcar"); if (!b) return;
+  const r = AN.find((x) => x.id === b.dataset.id); if (!r) return;
+  b.disabled = true;
+  try { r.analise_feita_em = await comToken("dash_analise_delivery_marcar", { p_id: r.id, p_feita: !r.analise_feita_em }); renderAnalise(); }
+  catch (err) {
+    if (err.code === "28000") { apagarToken(); mostrarLogin(); return; }
+    b.disabled = false; alert("Não foi possível salvar a marcação — " + err.message);
+  }
+});
 $("#an-csv").addEventListener("click", () => {
-  const cols = [["criado_em", "Recebido"], ["nome_loja", "Loja"], ["nome", "Nome"], ["email", "E-mail"], ["telefone", "Telefone"], ["instagram", "Instagram"], ["mensagem", "O que gostaria de melhorar"], ["aceita_marketing", "Aceita marketing"]];
-  const val = (r, k) => (k === "criado_em" ? quando(r[k]) : k === "aceita_marketing" ? (r[k] ? "true" : "false") : r[k] ?? "");
+  const cols = [["criado_em", "Recebido"], ["nome_loja", "Loja"], ["nome", "Nome"], ["email", "E-mail"], ["telefone", "Telefone"], ["instagram", "Instagram"], ["mensagem", "O que gostaria de melhorar"], ["aceita_marketing", "Aceita marketing"], ["analise_feita_em", "Análise feita em"]];
+  const val = (r, k) => (k === "criado_em" ? quando(r[k]) : k === "analise_feita_em" ? (r[k] ? _data.format(new Date(r[k])) : "") : k === "aceita_marketing" ? (r[k] ? "true" : "false") : r[k] ?? "");
   const linhas = [cols.map((c) => c[1])].concat(analiseFiltradas().map((r) => cols.map(([k]) => val(r, k))));
   const csv = "\ufeff" + linhas.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\r\n");
   const a = document.createElement("a");

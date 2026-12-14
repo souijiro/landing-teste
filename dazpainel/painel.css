@@ -108,6 +108,14 @@ a{color:inherit}
 .etapas{display:flex;flex-wrap:wrap;gap:6px}
 .etapas button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font-weight:700;font-size:13px}
 .etapas button.on{color:#fff;border-color:transparent}
+.an-filtro{margin:0 0 12px}
+.an-filtro button{cursor:pointer}
+.an-filtro button.on{background:var(--ink)}
+.an-filtro b{font-variant-numeric:tabular-nums;opacity:.7;margin-left:2px}
+.feita-em{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:99px;background:#e3f4ea;color:var(--verde);font-size:12px;font-weight:800;white-space:nowrap}
+.bt-marcar{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font-weight:700;font-size:13px;white-space:nowrap;cursor:pointer;color:var(--ink)}
+.bt-marcar.on{background:var(--verde);border-color:transparent;color:#fff}
+.bt-marcar:disabled{opacity:.5}
 .linha2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
 @media (max-width:480px){.linha2{grid-template-columns:1fr}}
 .ficha label{display:grid;gap:5px;font-size:12.5px;font-weight:700;color:var(--mut)}

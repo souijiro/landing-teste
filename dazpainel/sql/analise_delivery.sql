@@ -37,9 +37,33 @@ begin
     select jsonb_agg(jsonb_build_object(
       'id', c.id, 'criado_em', c.criado_em, 'nome_loja', c.nome_loja, 'nome', c.nome,
       'email', c.email, 'telefone', c.telefone, 'instagram', c.instagram, 'mensagem', c.mensagem,
-      'aceita_marketing', c.aceita_marketing) order by c.criado_em desc)
+      'aceita_marketing', c.aceita_marketing, 'analise_feita_em', c.analise_feita_em) order by c.criado_em desc)
     from analise_delivery_cadastros c), '[]'::jsonb);
 end;
 $$;
 revoke all on function public.dash_analise_delivery(uuid) from public;
 grant execute on function public.dash_analise_delivery(uuid) to anon;
+
+-- Marcação "análise feita" (botão no painel). A leitura acima passou a devolver 'analise_feita_em'
+-- (migration analise_delivery_analise_feita, 11/12/2026).
+alter table public.analise_delivery_cadastros add column if not exists analise_feita_em timestamptz;
+
+create or replace function public.dash_analise_delivery_marcar(p_token uuid, p_id uuid, p_feita boolean)
+returns timestamptz
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare v timestamptz;
+begin
+  perform diag_token_ok(p_token);
+  update analise_delivery_cadastros
+     set analise_feita_em = case when p_feita then coalesce(analise_feita_em, now()) else null end
+   where id = p_id
+  returning analise_feita_em into v;
+  if not found then raise exception 'resposta nao encontrada'; end if;
+  return v;
+end;
+$$;
+revoke all on function public.dash_analise_delivery_marcar(uuid, uuid, boolean) from public;
+grant execute on function public.dash_analise_delivery_marcar(uuid, uuid, boolean) to anon;
